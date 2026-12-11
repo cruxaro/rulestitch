@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "title": "Service notice colors",
+  "baseline": {
+    "tokens": {
+      "tone": {
+        "$type": "color",
+        "card": { "$value": "#f4f7ed" },
+        "ink": { "$value": "#203a2c" },
+        "surface": { "$value": "{tone.card}" }
+      }
+    }
+  },
+  "candidate": {
+    "tokens": {
+      "tone": {
+        "$type": "color",
+        "card": { "$value": "#dceff6" },
+        "ink": { "$value": "#203a2c" },
+        "surface": { "$value": "{tone.card}" }
+      }
+    }
+  },
+  "breakpoints": [
+    { "id": "medium", "name": "Medium", "width": 480 },
+    { "id": "wide", "name": "Wide", "width": 640 }
+  ],
+  "components": [
+    {
+      "id": "notice",
+      "name": "Service notice",
+      "states": [
+        { "id": "normal", "name": "Default" },
+        { "id": "priority", "name": "Priority" }
+      ],
+      "tree": {
+        "id": "panel",
+        "tag": "section",
+        "children": [
+          { "id": "title", "tag": "h2", "text": "Pickup desk moved" },
+          { "id": "copy", "tag": "p", "text": "Pick up holds in the entrance lobby this week." }
+        ]
+      },
+      "rules": [
+        {
+          "node": "panel",
+          "styles": {
+            "color": "{tone.ink}",
+            "background-color": "{tone.surface}",
+            "padding-top": "20px",
+            "padding-right": "20px",
+            "padding-bottom": "20px",
+            "padding-left": "20px"
+          }
+        },
+        { "node": "copy", "styles": { "margin-top": "8px" } },
+        { "node": "title", "when": { "state": "priority" }, "styles": { "font-weight": 900 } }
+      ]
+    }
+  ]
+}

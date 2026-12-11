@@ -1,0 +1,8 @@
+{
+  "tone": {
+    "$type": "color",
+    "card": { "$value": "#f4f7ed" },
+    "ink": { "$value": "#214f6a" },
+    "surface": { "$value": "{tone.card}" }
+  }
+}
