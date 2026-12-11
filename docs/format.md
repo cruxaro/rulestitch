@@ -58,3 +58,5 @@ The browser supplies inheritance, text metrics, wrapping and layout. States are 
 ## Impact report
 
 A version 1 report includes the comparison context, both resolved token graphs, winning token bindings, measured changes and custom property values independently observed at the frame root. Token chains are ordered from the referenced token to its literal source. The winning rule number refers to the one-based position in the component's source rule array. Rectangles use CSS pixels relative to the preview surface, including movement of the outermost element. **Vertical child bands** counts separated bands of non-empty child rectangles in a horizontal flex container. The toolbar fixture uses equal-height children, where those bands correspond to flex rows.
+
+Each token record has one ID and contains its before and after definitions when present. Follow a definition's `target` to the same side of the referenced token record to reconstruct its chain. A winning binding stores its token ID and effective before and after CSS values. This keeps the export size proportional to the token definitions and winning bindings.

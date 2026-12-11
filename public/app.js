@@ -1,4 +1,4 @@
-import { compareTokens, declarationEvidence, difference } from './analysis.js';
+import { compareTokens, declarationEvidence, difference, portableReport } from './analysis.js';
 import { limits, parseJSON, readProject } from './model.js';
 import { computedTokens, fitPreview, measureFrame, prepare, renderFrame } from './preview.js';
 import { sample } from './sample.js';
@@ -130,7 +130,7 @@ function renderBindings() {
       $('token').focus();
     });
     return node('li', '', node('div', 'binding-name', node('code', '', row.node + ' · ' + row.property), go),
-      node('p', 'annotation', row.before.css + ' → ' + row.after.css + ' · Rule ' + row.rule));
+      node('p', 'annotation', row.before + ' → ' + row.after + ' · Rule ' + row.rule));
   });
   $('binding-list').replaceChildren(list.length ? node('ul', 'bindings', list) :
     node('p', 'empty', selected ? 'No explicit token declarations win on this element.' : 'No winning token binding changed.'));
@@ -232,7 +232,7 @@ $('file').addEventListener('change', async event => {
   }
 });
 $('export-report').addEventListener('click', () => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2) + '\n'], { type: 'application/json' }));
+  const url = URL.createObjectURL(new Blob([JSON.stringify(portableReport(report), null, 2) + '\n'], { type: 'application/json' }));
   const link = node('a');
   link.href = url;
   link.download = 'rulestitch-impact.json';

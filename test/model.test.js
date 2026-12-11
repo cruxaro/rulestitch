@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compareTokens, declarationEvidence, difference, winningDeclarations } from '../public/analysis.js';
+import { compareTokens, declarationEvidence, difference, portableReport, winningDeclarations } from '../public/analysis.js';
 import { cssName, flatten, limits, parseJSON, readProject, resolve } from '../public/model.js';
 import { sample } from '../public/sample.js';
 
@@ -100,4 +100,27 @@ test('repointing a token to an equal literal changes the graph and preserves the
   const baseline = resolve(flatten({ a: { $value: '{b}' }, b: { $type: 'number', $value: 8 } }));
   const candidate = resolve(flatten({ a: { $type: 'number', $value: 8 }, b: { $type: 'number', $value: 8 } }));
   assert.equal(compareTokens(baseline, candidate).find(row => row.id === 'a').type, 'provenance');
+});
+
+test('impact reports preserve long alias paths without repeating them per token and binding', () => {
+  const names = Array.from({ length: 160 }, (_, i) => 'long-design-token-name-' + i);
+  const definitions = Object.fromEntries(names.map((id, i) => [id, i ? { $value: '{' + names[i - 1] + '}' } :
+    { $type: 'dimension', $value: { unit: 'px', value: 8 } }]));
+  const baseline = resolve(flatten(definitions));
+  const candidate = resolve(flatten({ ...definitions, [names[0]]: { $type: 'dimension', $value: { unit: 'px', value: 30 } } }));
+  const component = { rules: Array.from({ length: 80 }, (_, i) => ({ node: 'node-' + i, min: 240, max: 1200,
+    index: i + 1, styles: [{ property: 'width', type: 'dimension', target: names.at(-1) }] })) };
+  const report = portableReport({ tokens: compareTokens(baseline, candidate),
+    bindings: declarationEvidence(component, 'normal', 440, baseline, candidate) });
+  assert.equal(report.bindings.length, 80);
+  assert.deepEqual(report.bindings[0], { node: 'node-0', property: 'width', token: names.at(-1), rule: 1,
+    before: '8px', after: '30px', changed: true });
+  const pointers = new Map(report.tokens.map(token => [token.id, token.after.target]));
+  const chain = [];
+  for (let at = names.at(-1); at !== null; at = pointers.get(at)) {
+    assert.ok(chain.length < names.length);
+    chain.push(at);
+  }
+  assert.deepEqual(chain, [...names].reverse());
+  assert.ok(JSON.stringify(report).length < 50_000);
 });

@@ -22,8 +22,8 @@ export function compareTokens(baseline, candidate) {
     if (!before || !after || before.css !== after.css || before.type !== after.type) {
       return { id, type: before && after ? 'value' : before ? 'removed' : 'added', before, after };
     }
-    return { id, before, after, type: before.chain.join(' ') !== after.chain.join(' ') || before.layer !== after.layer
-      ? 'provenance' : 'unchanged' };
+    const rewired = before.chain.length !== after.chain.length || before.chain.some((token, index) => token !== after.chain[index]);
+    return { id, before, after, type: rewired || before.layer !== after.layer ? 'provenance' : 'unchanged' };
   });
 }
 
@@ -32,8 +32,14 @@ export function declarationEvidence(component, state, width, baseline, candidate
     const before = baseline.get(item.target);
     const after = candidate.get(item.target);
     return { node: item.node, property: item.property, rule: item.rule, token: item.target,
-      before, after, changed: before.css !== after.css };
+      before: before.css, after: after.css, changed: before.css !== after.css };
   });
+}
+
+export function portableReport(report) {
+  const definition = token => token && { type: token.type, css: token.css, layer: token.layer, target: token.target };
+  const tokens = report.tokens.map(({ id, type, before, after }) => ({ id, type, before: definition(before), after: definition(after) }));
+  return { ...report, tokens };
 }
 
 export function styleSheet(component, state, tokens) {

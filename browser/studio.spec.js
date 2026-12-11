@@ -35,6 +35,8 @@ test('desktop measures a real toolbar wrap and exports exact and observed eviden
   expect(report.bindings.filter(row => row.changed).map(row => [row.node, row.property, row.token])).toEqual([
     ['toolbar', 'column-gap', 'size.toolbar-control-gap'],
   ]);
+  expect(report.tokens.find(row => row.id === 'size.toolbar-control-gap').after.target).toBe('size.toolbar-gap');
+  expect(report.tokens.find(row => row.id === 'size.toolbar-gap').after.target).toBe('size.space');
   expect(report.computedTokens.candidate['size.toolbar-control-gap']).toBe('30px');
   expect(report.observations.find(row => row.id === 'export').changedBindings).toEqual([]);
   expect(report.observations.find(row => row.id === 'toolbar').geometry).toContainEqual({ name: 'childBands', before: 1, after: 2 });
