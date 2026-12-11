@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f4f6f4">
+  <title>Rulestitch — Design token change inspector</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Rulestitch</span>
+    <div class="bar-actions">
+      <button type="button" id="open-project">Import project</button>
+      <button type="button" class="primary" id="export-report" disabled>Export report</button>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <div><p class="kicker">Design token change inspector</p><h1 id="project-title"></h1></div>
+      <details class="sources">
+        <summary>Token files</summary>
+        <div>
+          <button type="button" id="open-baseline">Import baseline tokens</button>
+          <button type="button" id="open-candidate">Import candidate tokens</button>
+          <button type="button" id="load-sample">Load toolbar sample</button>
+        </div>
+      </details>
+    </div>
+    <input type="file" id="file" accept=".json,application/json" hidden aria-label="Rulestitch JSON file">
+    <p id="status" role="status"></p>
+
+    <section class="comparison" aria-labelledby="comparison-heading">
+      <div class="section-top">
+        <h2 id="comparison-heading">Component comparison</h2>
+        <div class="controls">
+          <label for="component">Component<select id="component"></select></label>
+          <label for="theme">Theme<select id="theme"></select></label>
+          <label for="state">State<select id="state"></select></label>
+          <label for="viewport">Viewport<select id="viewport"></select></label>
+        </div>
+      </div>
+      <div class="preview-grid">
+        <section class="preview" aria-labelledby="baseline-heading">
+          <header><h3 id="baseline-heading">Baseline</h3><span id="baseline-width"></span></header>
+          <div class="preview-slot"><div class="preview-window">
+            <iframe id="baseline-frame" sandbox="allow-same-origin" title="Baseline component preview" tabindex="-1"></iframe>
+          </div></div>
+        </section>
+        <section class="preview candidate" aria-labelledby="candidate-heading">
+          <header><h3 id="candidate-heading">Candidate</h3><span id="candidate-width"></span></header>
+          <div class="preview-slot"><div class="preview-window">
+            <iframe id="candidate-frame" sandbox="allow-same-origin" title="Candidate component preview" tabindex="-1"></iframe>
+          </div></div>
+        </section>
+      </div>
+    </section>
+    <div id="notice" class="notice" aria-live="polite"></div>
+
+    <div class="report-grid">
+      <section class="evidence" aria-labelledby="changes-heading">
+        <div class="panel-head">
+          <h2 id="changes-heading">Observed changes</h2>
+          <label for="element">Element<select id="element"></select></label>
+        </div>
+        <div id="effect-list"></div>
+      </section>
+      <section class="evidence" aria-labelledby="dependencies-heading">
+        <div class="panel-head"><h2 id="dependencies-heading">Token dependencies</h2></div>
+        <div id="binding-list"></div>
+        <div class="token-explorer">
+          <label for="token">Trace a token</label>
+          <select id="token"></select>
+          <div id="token-detail"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
