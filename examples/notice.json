@@ -8,7 +8,8 @@
         "card": { "$value": "#f4f7ed" },
         "ink": { "$value": "#203a2c" },
         "surface": { "$value": "{tone.card}" }
-      }
+      },
+      "layout": { "$type": "dimension", "inset": { "$value": { "value": 0, "unit": "px" } } }
     }
   },
   "candidate": {
@@ -18,7 +19,8 @@
         "card": { "$value": "#dceff6" },
         "ink": { "$value": "#203a2c" },
         "surface": { "$value": "{tone.card}" }
-      }
+      },
+      "layout": { "$type": "dimension", "inset": { "$value": { "value": 12, "unit": "px" } } }
     }
   },
   "breakpoints": [
@@ -47,6 +49,7 @@
           "styles": {
             "color": "{tone.ink}",
             "background-color": "{tone.surface}",
+            "margin-left": "{layout.inset}",
             "padding-top": "20px",
             "padding-right": "20px",
             "padding-bottom": "20px",

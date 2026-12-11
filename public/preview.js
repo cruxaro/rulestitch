@@ -65,7 +65,8 @@ function childBands(element) {
 }
 
 export function measureFrame(nodes) {
-  const origin = nodes.values().next().value.getBoundingClientRect();
+  const surface = nodes.values().next().value.ownerDocument.getElementById('surface');
+  const origin = surface.getBoundingClientRect();
   const metrics = new Map();
   for (const [id, element] of nodes) {
     const style = element.ownerDocument.defaultView.getComputedStyle(element);

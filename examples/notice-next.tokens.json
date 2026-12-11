@@ -4,5 +4,6 @@
     "card": { "$value": "#f4f7ed" },
     "ink": { "$value": "#214f6a" },
     "surface": { "$value": "{tone.card}" }
-  }
+  },
+  "layout": { "$type": "dimension", "inset": { "$value": { "value": 0, "unit": "px" } } }
 }

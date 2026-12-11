@@ -68,6 +68,9 @@ test('mobile imports an unrelated component and standalone tokens without extern
     await expect(element(candidate(page), 'title')).toHaveText('Pickup desk moved');
     await expect(element(candidate(page), 'panel')).toHaveCSS('background-color', 'rgb(220, 239, 246)');
     await expect(element(baseline(page), 'panel')).toHaveCSS('background-color', 'rgb(244, 247, 237)');
+    await page.getByRole('combobox', { name: 'Element', exact: true }).selectOption('panel');
+    const moved = page.getByRole('row').filter({ hasText: 'X (px)' });
+    await expect(moved.getByRole('cell')).toHaveText(['0', '12']);
     expect(await element(candidate(page), 'panel').evaluate(el => el.ownerDocument.defaultView.innerWidth)).toBe(480);
     await page.getByRole('combobox', { name: 'State', exact: true }).selectOption('priority');
     await expect(element(candidate(page), 'title')).toHaveCSS('font-weight', '900');
