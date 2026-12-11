@@ -17,10 +17,11 @@ test('desktop measures a real toolbar wrap and exports exact and observed eviden
   page.on('pageerror', error => clientErrors.push(error.message));
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
-  await expect(page.locator('#notice')).toContainText('toolbar child rows: 1 → 2');
+  await expect(page.locator('#notice')).toContainText('toolbar child bands: 1 → 2');
   await expect(page.locator('#notice')).toContainText('3 tokens changed · 1 changed winning binding');
   await expect(element(baseline(page), 'toolbar')).toHaveCSS('column-gap', '8px');
   await expect(element(candidate(page), 'toolbar')).toHaveCSS('column-gap', '30px');
+  await expect(element(candidate(page), 'toolbar')).toHaveCSS('flex-wrap', 'wrap');
   expect(await y(element(baseline(page), 'export'))).toBe(await y(element(baseline(page), 'select')));
   expect(await y(element(candidate(page), 'export'))).toBeGreaterThan(await y(element(candidate(page), 'select')));
   await expect(page.locator('#token-detail')).toContainText('size.toolbar-gap');
@@ -56,7 +57,7 @@ test('mobile imports an unrelated component and standalone tokens without extern
   page.on('request', request => requests.push(request.url()));
   try {
     await page.goto('/');
-    await expect(page.locator('#notice')).toContainText('toolbar child rows: 1 → 2');
+    await expect(page.locator('#notice')).toContainText('toolbar child bands: 1 → 2');
     await accessibility(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath('rulestitch-mobile.png'), fullPage: true });

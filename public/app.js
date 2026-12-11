@@ -16,7 +16,7 @@ let importKind = 'project';
 let importGeneration = 0;
 let previewHeight = 180;
 const geometryLabels = { x: 'X (px)', y: 'Y (px)', width: 'Width (px)', height: 'Height (px)',
-  scrollWidth: 'Scroll width (px)', childBands: 'Child rows' };
+  scrollWidth: 'Scroll width (px)', childBands: 'Vertical child bands' };
 
 function node(tag, className, ...contents) {
   const element = document.createElement(tag);
@@ -137,11 +137,11 @@ function renderBindings() {
   renderToken();
 }
 function evidenceSummary() {
-  const changedRows = report.observations.flatMap(item => item.geometry.filter(metric => metric.name === 'childBands')
+  const changedBands = report.observations.flatMap(item => item.geometry.filter(metric => metric.name === 'childBands')
     .map(metric => ({ id: item.id, ...metric })));
   const count = report.tokens.filter(item => item.type !== 'unchanged').length;
   const elements = report.observations.length;
-  const headline = changedRows.length ? changedRows[0].id + ' child rows: ' + changedRows[0].before + ' → ' + changedRows[0].after :
+  const headline = changedBands.length ? changedBands[0].id + ' child bands: ' + changedBands[0].before + ' → ' + changedBands[0].after :
     elements ? elements + (elements === 1 ? ' element changed in this view' : ' elements changed in this view') : 'No measured changes in this view';
   const bindings = report.bindings.filter(item => item.changed).length;
   const text = count + (count === 1 ? ' token changed' : ' tokens changed') + ' · ' + bindings +
