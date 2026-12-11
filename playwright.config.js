@@ -8,6 +8,7 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:8083',
     browserName: 'chromium',
     trace: 'retain-on-failure',
+    actionTimeout: 7000,
   },
   webServer: {
     command: 'node server.js',

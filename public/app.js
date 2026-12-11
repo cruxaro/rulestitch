@@ -13,7 +13,10 @@ let project = readProject(sample);
 let report;
 let ready = false;
 let importKind = 'project';
+let importGeneration = 0;
 let previewHeight = 180;
+const geometryLabels = { x: 'X (px)', y: 'Y (px)', width: 'Width (px)', height: 'Height (px)',
+  scrollWidth: 'Scroll width (px)', childBands: 'Child rows' };
 
 function node(tag, className, ...contents) {
   const element = document.createElement(tag);
@@ -69,17 +72,21 @@ function renderObservation() {
   }
   const list = changes.map(change => {
     const format = value => value === undefined ? '—' : String(value);
+    const distinctStyles = change.styles.filter(({ property, before, after }) => !change.geometry.some(metric =>
+      metric.name === property && before === metric.before + 'px' && after === metric.after + 'px'));
     const items = [
-      ...change.geometry.map(({ name, before, after }) => [name === 'childBands' ? 'Child rows' : label(name), before, after]),
-      ...change.styles.map(({ property, before, after }) => [property, before, after]),
+      ...change.geometry.map(({ name, before, after }) => [geometryLabels[name], before, after]),
+      ...distinctStyles.map(({ property, before, after }) => [property, before, after]),
     ];
     const table = node('table', 'delta-table',
       node('thead', '', node('tr', '', ['Measurement', 'Baseline', 'Candidate'].map(title => node('th', '', title)))),
       node('tbody', '', items.map(([name, before, after]) => node('tr', '',
         node('th', '', name), node('td', '', format(before)), node('td', '', format(after))))));
+    const moved = change.geometry.some(entry => entry.name === 'x' || entry.name === 'y');
     const captions = change.changedBindings.length
       ? 'Changed token bindings on this element: ' + change.changedBindings.join(', ') + '.'
-      : 'This element has no changed direct token binding in this context.';
+      : moved ? 'This element moved without a changed direct token binding. Changes elsewhere in the component may account for its movement.'
+        : 'This element has no changed direct token binding in this context.';
     const item = node('details', 'effect', node('summary', '', node('code', '', change.id),
       node('span', '', items.length + (items.length === 1 ? ' change' : ' changes'))),
       node('p', 'annotation', captions), node('div', 'table-scroll', table));
@@ -133,10 +140,12 @@ function evidenceSummary() {
   const changedRows = report.observations.flatMap(item => item.geometry.filter(metric => metric.name === 'childBands')
     .map(metric => ({ id: item.id, ...metric })));
   const count = report.tokens.filter(item => item.type !== 'unchanged').length;
+  const elements = report.observations.length;
   const headline = changedRows.length ? changedRows[0].id + ' child rows: ' + changedRows[0].before + ' → ' + changedRows[0].after :
-    report.observations.length ? report.observations.length + ' elements changed in this view' : 'No measured changes in this view';
-  const text = count + (count === 1 ? ' token changed' : ' tokens changed') + ' · ' +
-    report.bindings.filter(item => item.changed).length + ' changed winning bindings';
+    elements ? elements + (elements === 1 ? ' element changed in this view' : ' elements changed in this view') : 'No measured changes in this view';
+  const bindings = report.bindings.filter(item => item.changed).length;
+  const text = count + (count === 1 ? ' token changed' : ' tokens changed') + ' · ' + bindings +
+    (bindings === 1 ? ' changed winning binding' : ' changed winning bindings');
   $('notice').replaceChildren(node('strong', '', headline), node('span', '', text));
 }
 
@@ -199,21 +208,28 @@ $('token').addEventListener('change', renderToken);
 for (const [id, kind] of [['open-project', 'project'], ['open-baseline', 'baseline'], ['open-candidate', 'candidate']]) {
   $(id).addEventListener('click', () => { importKind = kind; $('file').click(); });
 }
-$('load-sample').addEventListener('click', () => replace(sample, 'Toolbar sample loaded.'));
+$('load-sample').addEventListener('click', () => {
+  importGeneration++;
+  replace(sample, 'Toolbar sample loaded.');
+});
 $('file').addEventListener('change', async event => {
   const input = event.currentTarget;
   const file = input.files[0];
   if (!file) return;
   const kind = importKind;
+  const generation = ++importGeneration;
+  input.value = '';
   try {
     if (file.size > limits.bytes) throw new Error('Import files can contain up to 1 MB.');
-    const source = parseJSON(new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()));
+    const data = await file.arrayBuffer();
+    if (generation !== importGeneration) return;
+    const source = parseJSON(new TextDecoder('utf-8', { fatal: true }).decode(data));
     const next = kind === 'project' ? source :
       { ...project.source, [kind]: { ...project.source[kind], tokens: source } };
     replace(next, kind === 'project' ? 'Project imported.' : label(kind) + ' tokens imported.');
   } catch (error) {
-    announce('Import rejected. ' + error.message, true);
-  } finally { input.value = ''; }
+    if (generation === importGeneration) announce('Import rejected. ' + error.message, true);
+  }
 });
 $('export-report').addEventListener('click', () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2) + '\n'], { type: 'application/json' }));

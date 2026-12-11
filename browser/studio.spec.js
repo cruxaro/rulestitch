@@ -18,7 +18,7 @@ test('desktop measures a real toolbar wrap and exports exact and observed eviden
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
   await expect(page.locator('#notice')).toContainText('toolbar child rows: 1 → 2');
-  await expect(page.locator('#notice')).toContainText('3 tokens changed · 1 changed winning bindings');
+  await expect(page.locator('#notice')).toContainText('3 tokens changed · 1 changed winning binding');
   await expect(element(baseline(page), 'toolbar')).toHaveCSS('column-gap', '8px');
   await expect(element(candidate(page), 'toolbar')).toHaveCSS('column-gap', '30px');
   expect(await y(element(baseline(page), 'export'))).toBe(await y(element(baseline(page), 'select')));
@@ -38,12 +38,12 @@ test('desktop measures a real toolbar wrap and exports exact and observed eviden
   expect(report.observations.find(row => row.id === 'export').changedBindings).toEqual([]);
   expect(report.observations.find(row => row.id === 'toolbar').geometry).toContainEqual({ name: 'childBands', before: 1, after: 2 });
 
-  await page.getByLabel('Viewport', { exact: true }).selectOption('wide');
+  await page.getByRole('combobox', { name: 'Viewport', exact: true }).selectOption('wide');
   await expect(element(candidate(page), 'heading')).toHaveCSS('font-size', '24px');
   expect(await y(element(candidate(page), 'export'))).toBe(await y(element(candidate(page), 'select')));
-  await page.getByLabel('Theme', { exact: true }).selectOption('night');
+  await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption('night');
   await expect(element(candidate(page), 'card')).toHaveCSS('background-color', 'rgb(37, 57, 52)');
-  await page.getByLabel('State', { exact: true }).selectOption('filtering');
+  await page.getByRole('combobox', { name: 'State', exact: true }).selectOption('filtering');
   await expect(element(candidate(page), 'filter')).toHaveCSS('font-weight', '680');
   expect(clientErrors).toEqual([]);
 });
@@ -69,7 +69,7 @@ test('mobile imports an unrelated component and standalone tokens without extern
     await expect(element(candidate(page), 'panel')).toHaveCSS('background-color', 'rgb(220, 239, 246)');
     await expect(element(baseline(page), 'panel')).toHaveCSS('background-color', 'rgb(244, 247, 237)');
     expect(await element(candidate(page), 'panel').evaluate(el => el.ownerDocument.defaultView.innerWidth)).toBe(480);
-    await page.getByLabel('State', { exact: true }).selectOption('priority');
+    await page.getByRole('combobox', { name: 'State', exact: true }).selectOption('priority');
     await expect(element(candidate(page), 'title')).toHaveCSS('font-weight', '900');
 
     await page.getByText('Token files', { exact: true }).click();
