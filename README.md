@@ -10,8 +10,10 @@ Review how a design-token revision changes a component before merging it. Rulest
 
 Install Node.js 24 or newer. The local editor has no runtime dependencies.
 
+Sign in to GitHub CLI with an account that has access to the private repository.
+
 ```sh
-git clone https://github.com/orivstelq/rulestitch.git
+gh repo clone cruxaro/rulestitch
 cd rulestitch
 npm start
 ```
